@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>For Li Bo Yu</title>
+<style>
+  :root {
+    --bg-deep: #140508;
+    --bg-card: #1f090e;
+    --bg-accent: #2d0d15;
+    --gold: #d4af37;
+    --gold-soft: rgba(212, 175, 55, 0.35);
+    --text-main: #f6efe6;
+    --text-muted: #c8b6a6;
+    --btn-bg: #801829;
+    --btn-hover: #9c1f34;
+  }
+  [data-theme="blue"] {
+    --bg-deep: #070d19;
+    --bg-card: #0e182b;
+    --bg-accent: #162440;
+    --gold: #d4af37;
+    --gold-soft: rgba(212, 175, 55, 0.35);
+    --text-main: #eef3fa;
+    --text-muted: #9fb0c7;
+    --btn-bg: #1d355e;
+    --btn-hover: #28477d;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; min-height: 100%;
+    background: radial-gradient(circle at top, var(--bg-accent) 0%, var(--bg-deep) 75%);
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", serif;
+    display: flex; align-items: center; justify-content: center;
+    overflow-x: hidden; transition: background 0.5s ease;
+  }
+  #dustCanvas {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    pointer-events: none !important; z-index: 1;
+  }
+  .top-bar {
+    position: fixed; top: 14px; right: 14px; z-index: 50;
+    display: flex; gap: 8px;
+  }
+  .pill-btn {
+    background: rgba(0,0,0,0.35); border: 1px solid var(--gold-soft);
+    color: var(--gold); padding: 6px 12px; border-radius: 999px;
+    font-size: 12px; letter-spacing: 0.5px; cursor: pointer;
+    backdrop-filter: blur(6px);
+  }
+  .card {
+    position: relative; z-index: 20;
+    width: 90%; max-width: 430px; margin: 64px auto 32px;
+    background: var(--bg-card);
+    border: 1px solid var(--gold-soft);
+    border-radius: 18px;
+    padding: 34px 24px;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.65), inset 0 0 0 1px rgba(212,175,55,0.12);
+  }
+  .eyebrow {
+    font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 12px; font-weight: 600;
+  }
+  h1 {
+    font-family: Georgia, "Times New Roman", "Songti SC", serif;
+    font-size: 26px; font-weight: 500; letter-spacing: 1px;
+    margin: 0 0 12px; color: var(--text-main);
+  }
+  p.sub {
+    font-size: 15px; line-height: 1.6; color: var(--text-muted);
+    margin: 0 0 28px;
+  }
+  .btn-group {
+    display: flex; flex-direction: column; gap: 12px; align-items: center;
+  }
+  .btn-primary {
+    width: 100%; max-width: 240px; padding: 14px 22px;
+    background: linear-gradient(135deg, var(--btn-bg), var(--btn-hover));
+    border: 1px solid var(--gold); border-radius: 10px;
+    color: #fff; font-size: 15px; font-weight: 600; letter-spacing: 0.8px;
+    cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    transition: transform 0.15s ease;
+  }
+  .btn-primary:active { transform: scale(0.97); }
+  .btn-secondary {
+    width: 100%; max-width: 240px; padding: 12px 20px;
+    background: transparent; border: 1px solid var(--gold-soft);
+    border-radius: 10px; color: var(--text-muted);
+    font-size: 14px; cursor: pointer;
+  }
+  .toast {
+    margin-top: 14px; font-size: 13px; color: var(--gold);
+    min-height: 20px; font-style: italic;
+  }
+  .progress-wrap {
+    width: 100%; height: 8px; background: rgba(255,255,255,0.08);
+    border-radius: 999px; overflow: hidden; margin: 20px 0 10px;
+    border: 1px solid var(--gold-soft);
+  }
+  .progress-bar {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #9c1f34, var(--gold));
+    transition: width 0.25s ease;
+  }
+  .video-box {
+    width: 100%; border-radius: 12px; overflow: hidden;
+    border: 1px solid var(--gold-soft); background: #000;
+    margin: 18px 0 14px;
+  }
+  video {
+    width: 100%; max-height: 62vh; display: block; background: #000;
+  }
+  .fallback-link {
+    display: inline-block; margin-top: 10px; font-size: 12px;
+    color: var(--gold); text-decoration: underline; cursor: pointer;
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body data-theme="wine">
+
+<canvas id="dustCanvas"></canvas>
+
+<div class="top-bar">
+  <button class="pill-btn" id="bgmBtn">♪ Music: Off</button>
+  <button class="pill-btn" id="themeBtn">🍷 Wine</button>
+</div>
+
+<div class="card">
+  <!-- STAGE 0: OPENING -->
+  <div id="stage0">
+    <div class="eyebrow">Confidential</div>
+    <h1>FOR LI BO YU 📁</h1>
+    <p class="sub">Do not open unless you are Li Bo Yu.</p>
+    <div class="btn-group">
+      <button class="btn-primary" id="startBtn">Click Me ✨</button>
+      <button class="btn-secondary" id="dontBtn">Don't Click Me 🚫</button>
+    </div>
+    <div class="toast" id="dontToast"></div>
+  </div>
+
+  <!-- STAGE 1: CHECK 1 -->
+  <div id="stage1" class="hidden">
+    <div class="eyebrow">⚠️ Check 1 / 3</div>
+    <h1>Are you sure?</h1>
+    <p class="sub">There is no going back once you proceed.</p>
+    <div class="btn-group">
+      <button class="btn-primary" id="check1Btn">Yes</button>
+    </div>
+  </div>
+
+  <!-- STAGE 2: CHECK 2 -->
+  <div id="stage2" class="hidden">
+    <div class="eyebrow">🎂 Check 2 / 3</div>
+    <h1>Verify Identity</h1>
+    <p class="sub">Are you 23-year-old Li Bo Yu?</p>
+    <div class="btn-group">
+      <button class="btn-primary" id="check2Btn">That's me 🙋‍♂️</button>
+    </div>
+  </div>
+
+  <!-- STAGE 3: CHECK 3 -->
+  <div id="stage3" class="hidden">
+    <div class="eyebrow">🚨 Final Check 3 / 3</div>
+    <h1>No turning back now.</h1>
+    <p class="sub">Ready when you are.</p>
+    <div class="btn-group">
+      <button class="btn-primary" id="check3Btn">Open it 👀</button>
+    </div>
+  </div>
+
+  <!-- STAGE 4: 99% LOADING -->
+  <div id="stage4" class="hidden">
+    <div class="eyebrow">Decrypting File</div>
+    <h1 id="loadPct">0%</h1>
+    <div class="progress-wrap"><div class="progress-bar" id="loadBar"></div></div>
+    <p class="sub" id="loadText">Loading...</p>
+  </div>
+
+  <!-- STAGE 5: VIDEO REVEAL -->
+  <div id="stage5" class="hidden">
+    <div class="eyebrow">Chapter 23</div>
+    <h1>HAPPY 23RD BIRTHDAY, LI BO YU! 🎉</h1>
+    <div class="video-box">
+      <video id="bdayVideo" controls playsinline webkit-playsinline preload="metadata" x5-video-player-type="h5"></video>
+    </div>
+    <p class="sub" style="margin-bottom:8px;">Made this for you. Have the best day!</p>
+    <div id="videoStatus" class="toast"></div>
+    <a class="fallback-link" id="switchSourceBtn" style="display:none;">Video loading slowly? Tap to switch mirror</a>
+  </div>
+</div>
+
+<script>
+  const VIDEO_SOURCES = [
+    "https://gh-proxy.com/https://github.com/myothirikyawchristina-creator/Birthday-/releases/download/v1.0/boyu23.mp4.MOV",
+    "https://mirror.ghproxy.com/https://github.com/myothirikyawchristina-creator/Birthday-/releases/download/v1.0/boyu23.mp4.MOV",
+    "https://github.com/myothirikyawchristina-creator/Birthday-/releases/download/v1.0/boyu23.mp4.MOV"
+  ];
+  let sourceIdx = 0;
+
+  // --- Bruno Major "Nothing" Rhodes Electric Piano Synth ---
+  let audioCtx = null, isPlayingBgm = false, bgmTimer = null, stepIndex = 0, userMuted = false;
+
+  // Verse ("Dumb conversations...") + Chorus ("There's nothing like doing nothing with you") in Bb Major
+  const MELODY = [
+    // Verse: Dumb conversations, we lose track of time
+    { f: 349.23, d: 0.45, c: [116.54, 293.66, 349.23, 440.00] }, // F4 (Bbmaj7)
+    { f: 392.00, d: 0.45 }, // G4
+    { f: 440.00, d: 0.45 }, // A4
+    { f: 466.16, d: 0.65 }, // Bb4
+    { f: 440.00, d: 0.45, c: [146.83, 261.63, 329.63, 392.00] }, // A4 (D7alt/Am7b5)
+    { f: 392.00, d: 0.45 }, // G4
+    { f: 349.23, d: 0.90 }, // F4
+    // Have I told you lately I'm grateful you're mine
+    { f: 349.23, d: 0.45, c: [98.00, 293.66, 349.23, 466.16] }, // F4 (Gm7)
+    { f: 392.00, d: 0.45 }, // G4
+    { f: 440.00, d: 0.45 }, // A4
+    { f: 466.16, d: 0.65 }, // Bb4
+    { f: 523.25, d: 0.45, c: [116.54, 261.63, 349.23, 415.30] }, // C5 (Fm7/Bb7)
+    { f: 466.16, d: 0.45 }, // Bb4
+    { f: 392.00, d: 0.90 }, // G4
+    // Chorus: There's nothing like doing nothing with you
+    { f: 392.00, d: 0.42, c: [155.56, 293.66, 349.23, 466.16] }, // G4 (Ebmaj7)
+    { f: 466.16, d: 0.42 }, // Bb4
+    { f: 587.33, d: 0.55 }, // D5
+    { f: 523.25, d: 0.45 }, // C5
+    { f: 466.16, d: 0.55, c: [155.56, 277.18, 349.23, 466.16] }, // Bb4 (Ebm6)
+    { f: 392.00, d: 0.45 }, // G4
+    { f: 349.23, d: 0.55 }, // F4
+    { f: 293.66, d: 0.95, c: [116.54, 293.66, 349.23, 440.00] }, // D4 (Bbmaj7)
+    { f: 349.23, d: 0.50, c: [130.81, 261.63, 329.63, 466.16] }, // F4 (Cm7/F7)
+    { f: 293.66, d: 1.00 }  // D4
+  ];
+
+  function playRhodesTone(freq, duration, vol = 0.08) {
+    if (!audioCtx || freq <= 0) return;
+    const now = audioCtx.currentTime;
+    const osc1 = audioCtx.createOscillator();
+    const osc2 = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc1.type = "sine";
+    osc2.type = "triangle";
+    osc1.frequency.setValueAtTime(freq, now);
+    osc2.frequency.setValueAtTime(freq * 2, now);
+    const subGain = audioCtx.createGain();
+    subGain.gain.setValueAtTime(0.18, now);
+    osc2.connect(subGain);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(vol, now + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration * 1.45);
+
+    osc1.connect(gain);
+    subGain.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc1.start(now); osc2.start(now);
+    osc1.stop(now + duration * 1.5); osc2.stop(now + duration * 1.5);
+  }
+
+  function scheduleNextNote() {
+    if (!isPlayingBgm) return;
+    const note = MELODY[stepIndex % MELODY.length];
+    playRhodesTone(note.f, note.d, 0.09);
+    if (note.c) {
+      note.c.forEach((cf, idx) => {
+        setTimeout(() => { if (isPlayingBgm) playRhodesTone(cf, note.d * 2.4, 0.032); }, idx * 28);
+      });
+    }
+    stepIndex++;
+    bgmTimer = setTimeout(scheduleNextNote, note.d * 1000);
+  }
+
+  function startBgm() {
+    if (userMuted || isPlayingBgm) return;
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!audioCtx) audioCtx = new AudioContext();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    isPlayingBgm = true;
+    document.getElementById("bgmBtn").textContent = "♪ Music: On";
+    scheduleNextNote();
+  }
+
+  function stopBgm() {
+    isPlayingBgm = false;
+    clearTimeout(bgmTimer);
+    document.getElementById("bgmBtn").textContent = "♪ Music: Off";
+  }
+
+  document.getElementById("bgmBtn").addEventListener("click", () => {
+    if (isPlayingBgm) { userMuted = true; stopBgm(); }
+    else { userMuted = false; startBgm(); }
+  });
+
+  // Theme toggle
+  document.getElementById("themeBtn").addEventListener("click", () => {
+    const isBlue = document.body.getAttribute("data-theme") === "blue";
+    document.body.setAttribute("data-theme", isBlue ? "wine" : "blue");
+    document.getElementById("themeBtn").textContent = isBlue ? "🍷 Wine" : "🌌 Blue";
+  });
+
+  // Navigation flow
+  function showStage(num) {
+    for (let i = 0; i <= 5; i++) {
+      document.getElementById("stage" + i).classList.toggle("hidden", i !== num);
+    }
+  }
+
+  document.getElementById("dontBtn").addEventListener("click", () => {
+    startBgm();
+    document.getElementById("dontToast").textContent = "Too late. Tap 'Click Me' now.";
+  });
+
+  document.getElementById("startBtn").addEventListener("click", () => { startBgm(); showStage(1); });
+  document.getElementById("check1Btn").addEventListener("click", () => { startBgm(); showStage(2); });
+  document.getElementById("check2Btn").addEventListener("click", () => { startBgm(); showStage(3); });
+  document.getElementById("check3Btn").addEventListener("click", () => {
+    startBgm();
+    showStage(4);
+    runFakeLoader();
+  });
+
+  function runFakeLoader() {
+    const bar = document.getElementById("loadBar");
+    const pct = document.getElementById("loadPct");
+    const txt = document.getElementById("loadText");
+    const steps = [
+      { p: 24, t: "Loading...", d: 450 },
+      { p: 58, t: "Gathering files...", d: 500 },
+      { p: 87, t: "Almost there...", d: 550 },
+      { p: 99, t: "Stuck at 99%... okay, good enough.", d: 1500 },
+      { p: 100, t: "Unlocked!", d: 350 }
+    ];
+    let idx = 0;
+    function nextStep() {
+      if (idx >= steps.length) {
+        revealVideo();
+        return;
+      }
+      const s = steps[idx++];
+      bar.style.width = s.p + "%";
+      pct.textContent = s.p + "%";
+      txt.textContent = s.t;
+      setTimeout(nextStep, s.d);
+    }
+    nextStep();
+  }
+
+  const videoEl = document.getElementById("bdayVideo");
+  const statusEl = document.getElementById("videoStatus");
+  const switchBtn = document.getElementById("switchSourceBtn");
+
+  function loadVideoSource(i) {
+    sourceIdx = i % VIDEO_SOURCES.length;
+    videoEl.src = VIDEO_SOURCES[sourceIdx];
+    videoEl.load();
+    switchBtn.style.display = "inline-block";
+  }
+
+  function revealVideo() {
+    showStage(5);
+    loadVideoSource(0);
+  }
+
+  videoEl.addEventListener("play", () => { stopBgm(); statusEl.textContent = ""; });
+  videoEl.addEventListener("pause", () => { if (!videoEl.ended) startBgm(); });
+  videoEl.addEventListener("ended", () => { startBgm(); });
+  videoEl.addEventListener("error", () => {
+    if (sourceIdx < VIDEO_SOURCES.length - 1) {
+      statusEl.textContent = "Switching to backup route...";
+      loadVideoSource(sourceIdx + 1);
+    } else {
+      statusEl.textContent = "Tap 'switch mirror' below if video buffers.";
+    }
+  });
+
+  switchBtn.addEventListener("click", () => {
+    statusEl.textContent = "Trying alternate route (" + ((sourceIdx + 1) % VIDEO_SOURCES.length + 1) + "/3)...";
+    loadVideoSource(sourceIdx + 1);
+  });
+
+  // Subtle ambient gold dust
+  const canvas = document.getElementById("dustCanvas");
+  const ctx = canvas.getContext("2d");
+  let particles = [];
+  function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+  window.addEventListener("resize", resize); resize();
+  for (let i = 0; i < 35; i++) {
+    particles.push({
+      x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+      r: Math.random() * 1.8 + 0.5, vy: -(Math.random() * 0.35 + 0.1), a: Math.random() * 0.6 + 0.2
+    });
+  }
+  function drawDust() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+      p.y += p.vy;
+      if (p.y < 0) p.y = canvas.height;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(212, 175, 55," + p.a + ")";
+      ctx.fill();
+    });
+    requestAnimationFrame(drawDust);
+  }
+  drawDust();
+</script>
+</body>
+</html>
